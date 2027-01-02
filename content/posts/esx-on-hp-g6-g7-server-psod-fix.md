@@ -8,6 +8,8 @@ categories: ["VMware", "ESX"]
 
 HP’s done it again. They’ve managed to break their custom ESX ISO on the G6 and G7 servers. I suspect it’s the same for G8.
 
+![PSOD on HP G6/G7](/images/esx-psod.png)
+
 If like me you found yourself perplexed by the PSOD (pink screen of death) after upgrading from ESX 6.0 to 6.5, keep on reading for the fix (skip to the bottom for the download link to an already fixed ISO).
 
 ## The issue
@@ -85,7 +87,7 @@ Export-EsxImageProfile -ImageProfile HPE-ESX-6.5-CUST -ExportToIso -filepath "HP
 
 ## The results
 
-(Screenshots omitted in static version)
+![ESXi summary after fix](/images/esx-results.png)
 
 ## Download links
 

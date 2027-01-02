@@ -64,6 +64,9 @@ def md_to_html(md):
     md = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', md)
     md = re.sub(r'\*(.+?)\*', r'<em>\1</em>', md)
 
+    # Images first (before links, because ![alt](url) contains link syntax)
+    md = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', r'<img src="\2" alt="\1" style="max-width:100%;height:auto;margin:1em 0;">', md)
+
     # Links
     md = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', md)
 
