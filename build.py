@@ -165,10 +165,14 @@ def build():
 <body>
   <div class="top-bar">
     <div class="wrap">
-      <a href="/">Home</a>
-      <a href="/about.html">About</a>
-      <a href="/contact.html">Contact</a>
-      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+      <div class="nav-left">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div class="nav-right">
+        <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank" class="linkedin-icon" title="LinkedIn">in</a>
+      </div>
     </div>
   </div>
   <header class="site-header">
@@ -245,10 +249,14 @@ def build():
 <body>
   <div class="top-bar">
     <div class="wrap">
-      <a href="/">Home</a>
-      <a href="/about.html">About</a>
-      <a href="/contact.html">Contact</a>
-      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+      <div class="nav-left">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div class="nav-right">
+        <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank" class="linkedin-icon" title="LinkedIn">in</a>
+      </div>
     </div>
   </div>
   <header class="site-header">
@@ -280,10 +288,14 @@ def build():
 <body>
   <div class="top-bar">
     <div class="wrap">
-      <a href="/">Home</a>
-      <a href="/about.html">About</a>
-      <a href="/contact.html">Contact</a>
-      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+      <div class="nav-left">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div class="nav-right">
+        <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank" class="linkedin-icon" title="LinkedIn">in</a>
+      </div>
     </div>
   </div>
   <header class="site-header">
@@ -325,10 +337,14 @@ def build():
 <body>
   <div class="top-bar">
     <div class="wrap">
-      <a href="/">Home</a>
-      <a href="/about.html">About</a>
-      <a href="/contact.html">Contact</a>
-      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+      <div class="nav-left">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/contact.html">Contact</a>
+      </div>
+      <div class="nav-right">
+        <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank" class="linkedin-icon" title="LinkedIn">in</a>
+      </div>
     </div>
   </div>
   <header class="site-header">

@@ -24,12 +24,28 @@ a:hover { text-decoration: underline; }
 }
 .top-bar .wrap {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   gap: 20px;
   padding: 8px 20px;
 }
+.top-bar .nav-left { display: flex; gap: 24px; }
+.top-bar .nav-right { display: flex; gap: 12px; }
 .top-bar a { color: #9b1c51; font-weight: 500; }
 .top-bar a:hover { text-decoration: underline; }
+.top-bar .linkedin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: #9b1c51;
+  color: #fff;
+  border-radius: 3px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.top-bar .linkedin-icon:hover { background: #7a1650; text-decoration: none; }
 
 /* Header with original image */
 .site-header {
