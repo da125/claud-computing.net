@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[Quick fix] OpenStack Compute (nova) instance could not be found - Claud Computing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
+  </header>
+  <div id="content">
+    <div class="wrap">
+      <article class="entry">
+        <header class="entry-header">
+          <h1 class="entry-title">[Quick fix] OpenStack Compute (nova) instance could not be found</h1>
+          <div class="entry-meta">Posted on 2020-05-13 · OpenStack</div>
+        </header>
+        <div class="entry-content">
+          <p>Sometimes in the life of a cloud admin, we run across issues that
+seem quite daunting at first, but come out as trivial in the end. This
+was exactly the case when I had to migrate a few instances some while
+back.</p>
+<p>Nova (openstack compute) reported all the instances in ERROR state.
+On a closer look with:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> list <span class="at">--all-t</span> <span class="at">--host</span> <span class="va">$hypervisor</span></span></code></pre></div>
+<p>or with the openstack client:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openstack</span> server list <span class="at">--all-projects</span> <span class="at">--host</span> <span class="va">$hypervisor</span></span></code></pre></div>
+<p>they were indeed down.</p>
+<p>The logs showed a python traceroute ending with:</p>
+<blockquote>
+<p>InstanceNotFound: Instance instance-00000084 could not be found.</p>
+</blockquote>
+<p>The instance files were present on disk, the permissions looked fine,
+the directory structure was fine, SElinux looked good, qemu reported a
+healthy disk image when querying it; it’s as if nova was in the twilight
+zone.</p>
+<p>Turns out the fix was trivial. By simply hard rebooting the instance
+or setting the state to active and then normally rebooting it, nova
+would magically find the instance on disk and happily power it on.
+Below, the 2 options:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> reboot <span class="at">--hard</span> <span class="va">$instance_id</span></span></code></pre></div>
+<p>or:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> reset-state <span class="at">--active</span> <span class="va">$instance_id</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> reboot <span class="va">$instance_id</span></span></code></pre></div>
+<p>Such a simple fix for what first appeared to be such a daunting
+task.</p>
+
+        </div>
+      </article>
+      <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>
+    </div>
+  </div>
+  <footer>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
+  </footer>
+</body>
+</html>

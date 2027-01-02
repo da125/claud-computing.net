@@ -7,6 +7,7 @@ Outputs to public/
 import os
 import re
 from pathlib import Path
+from datetime import datetime
 
 ROOT = Path(__file__).parent
 CONTENT = ROOT / "content" / "posts"
@@ -24,6 +25,7 @@ def parse_frontmatter(text):
                     k = k.strip()
                     v = v.strip().strip('"').strip("'")
                     if k == "categories":
+                        # simple list parse
                         v = [x.strip().strip('"').strip("'") for x in v.strip("[]").split(",") if x.strip()]
                     meta[k] = v
             body = parts[2].strip()
@@ -31,6 +33,7 @@ def parse_frontmatter(text):
     return {}, text
 
 def md_to_html(md):
+    # Use pandoc if available, else very basic
     import subprocess
     try:
         result = subprocess.run(
@@ -39,6 +42,7 @@ def md_to_html(md):
         )
         return result.stdout
     except Exception:
+        # fallback
         html = md
         html = re.sub(r'^### (.*)', r'<h3>\1</h3>', html, flags=re.M)
         html = re.sub(r'^## (.*)', r'<h2>\1</h2>', html, flags=re.M)
@@ -53,6 +57,7 @@ def build():
     (PUBLIC / "css").mkdir(exist_ok=True)
     (PUBLIC / "posts").mkdir(exist_ok=True)
 
+    # copy CSS
     if CSS_SRC.exists():
         (PUBLIC / "css" / "style.css").write_text(CSS_SRC.read_text())
 
@@ -66,6 +71,7 @@ def build():
         cats = meta.get("categories", [])
         html_body = md_to_html(body)
 
+        # post page
         post_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,18 +81,17 @@ def build():
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
   <header class="site-header">
     <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
   </header>
-  <nav class="top-nav">
-    <div class="wrap">
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/about.html">About</a></li>
-        <li><a href="/contact.html">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
   <div id="content">
     <div class="wrap">
       <article class="entry">
@@ -98,17 +103,18 @@ def build():
           {html_body}
         </div>
       </article>
-      <p><a href="/">← Back to home</a></p>
+      <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>
     </div>
   </div>
   <footer>
-    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by Foxland</p>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
   </footer>
 </body>
 </html>"""
         (PUBLIC / "posts" / f"{slug}.html").write_text(post_html)
         posts.append({"slug": slug, "title": title, "date": date, "cats": cats})
 
+    # index
     post_list = ""
     for p in posts:
         post_list += f"""
@@ -131,34 +137,38 @@ def build():
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
   <header class="site-header">
     <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
   </header>
-  <nav class="top-nav">
-    <div class="wrap">
-      <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/about.html">About</a></li>
-        <li><a href="/contact.html">Contact</a></li>
-        <li><a href="https://github.com/da125" target="_blank">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a></li>
-      </ul>
-    </div>
-  </nav>
   <div id="content">
     <div class="wrap">
       <main>
         {post_list}
       </main>
+      <aside class="recent-posts">
+        <h3>Recent Posts</h3>
+        <ul>
+          {''.join(f'<li><a href="/posts/{p["slug"]}.html">{p["title"]}</a></li>' for p in posts[:5])}
+        </ul>
+      </aside>
     </div>
   </div>
   <footer>
-    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by Foxland</p>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
   </footer>
 </body>
 </html>"""
     (PUBLIC / "index.html").write_text(index)
 
+    # copy about/contact if they exist
     for f in ["about.html", "contact.html"]:
         src = ROOT / f
         if src.exists():

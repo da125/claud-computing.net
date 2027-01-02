@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Making WordPress work behind a reverse proxy - Claud Computing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
+  </header>
+  <div id="content">
+    <div class="wrap">
+      <article class="entry">
+        <header class="entry-header">
+          <h1 class="entry-title">Making WordPress work behind a reverse proxy</h1>
+          <div class="entry-meta">Posted on 2019-01-04 · WordPress</div>
+        </header>
+        <div class="entry-content">
+          <p>My current web infrastructure includes an LB that does SSL
+termination via pound and several web servers behind it. Unfortunately
+WordPress gets confused when dealing with this scenario and will serve,
+among others, images and CSS over HTTP, and text over HTTPS.</p>
+<p>To get around this, all we have to do is edit
+<strong>wp-config.php</strong> and add the following code:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ( (<span class="op">!</span><span class="kw">empty</span>( <span class="va">$_SERVER</span>[<span class="st">&#39;HTTP_X_FORWARDED_HOST&#39;</span>])) <span class="op">||</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>     (<span class="op">!</span><span class="kw">empty</span>( <span class="va">$_SERVER</span>[<span class="st">&#39;HTTP_X_FORWARDED_FOR&#39;</span>])) ) {</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">$_SERVER</span>[<span class="st">&#39;HTTP_HOST&#39;</span>] <span class="op">=</span> <span class="va">$_SERVER</span>[<span class="st">&#39;HTTP_X_FORWARDED_HOST&#39;</span>]<span class="ot">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">$_SERVER</span>[<span class="st">&#39;HTTPS&#39;</span>] <span class="op">=</span> <span class="st">&#39;on&#39;</span><span class="ot">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Make sure to restart your web server!</p>
+
+        </div>
+      </article>
+      <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>
+    </div>
+  </div>
+  <footer>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
+  </footer>
+</body>
+</html>

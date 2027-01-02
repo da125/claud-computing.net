@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[Fluentd] Add condition based output field - Claud Computing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
+  </header>
+  <div id="content">
+    <div class="wrap">
+      <article class="entry">
+        <header class="entry-header">
+          <h1 class="entry-title">[Fluentd] Add condition based output field</h1>
+          <div class="entry-meta">Posted on 2018-12-12 · Fluentd</div>
+        </header>
+        <div class="entry-content">
+          <p>fluentd is an amazing piece of software but can sometimes give one a
+hard time. Case in point, how can one add a field to an output only if a
+certain string exists in another record.</p>
+<p>Turns out with a little regex, it’s decently simple.</p>
+<p>The below code will add a field called “_newfield” with value
+“OURSTRING” when the “log” record contains the exact same string at the
+beginning of the line. The regex can be further adjusted as needed.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode xml"><code class="sourceCode xml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">filter</span> <span class="er">**</span>&gt;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  @type parser</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  key_name log</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  reserve_data true</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  emit_invalid_record_to_error false</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">parse</span>&gt;</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    @type regexp</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    expression /^(?&lt;<span class="kw">_newfield</span>&gt;^OURSTRING)/</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">parse</span>&gt;</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">filter</span>&gt;</span></code></pre></div>
+<p>“emit_invalid_record_to_error false” will avoid sending error logs if
+the regex does not match while “reserve_data true” will preserve the
+initial message and just add a field to it before passing it out
+further.</p>
+
+        </div>
+      </article>
+      <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>
+    </div>
+  </div>
+  <footer>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
+  </footer>
+</body>
+</html>

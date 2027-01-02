@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[OpenBSD] Installing OpenBSD on top of software RAID - Claud Computing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
+  </header>
+  <div id="content">
+    <div class="wrap">
+      <article class="entry">
+        <header class="entry-header">
+          <h1 class="entry-title">[OpenBSD] Installing OpenBSD on top of software RAID</h1>
+          <div class="entry-meta">Posted on 2019-05-09 · OpenBSD</div>
+        </header>
+        <div class="entry-content">
+          <p>In this tutorial, we will demonstrate how easy it is to install
+OpenBSD on a software RAID1. The same principles can be applied to
+create RAID0,5 or more.</p>
+<p>We have to drop to the shell since the installer does not have this
+functionality built in. Select “s” at the installer.</p>
+<pre><code>Welcome to the OpenBSD/amd64 6.5 installation program.
+(I)nstall, (U)pgrade or (S)hell? s</code></pre>
+<p>Check that we actually have more than 1x hdd:</p>
+<pre><code># sysctl hw.disknames
+hw.disknames=wd0:7922594e8158ee03,wd1:49129150e28daf19,cd0:,rd0:7c8ac10ea613493f</code></pre>
+<p>By default, OpenBSD only creates one hdd. Run the following to
+manually create the second hdd:</p>
+<pre><code># cd /dev/
+# sh MAKEDEV wd1</code></pre>
+<p>Now initialize the MBR on both disks:</p>
+<pre><code># fdisk -iy wd0
+Writing MBR at offset 0.
+# fdisk -iy wd1
+Writing MBR at offset 0.</code></pre>
+<p>Create a label on both disks called “raid”. Dump it and restore to
+the second disk. Make sure to select “<strong>raid</strong>” for the
+“<strong>FS type</strong>“. Run the following:</p>
+<pre><code># disklabel -E wd0
+Label editor (enter &#39;?&#39; for help at any prompt)
+&gt; a a
+offset: [64] 
+size: [20964761] 
+FS type: [4.2BSD] raid
+&gt; q
+Write new label?: [y] 
+# disklabel wd0 &gt; label.dump
+# disklabel -R wd1 label.dump</code></pre>
+<p>Create the <a
+href="https://man.openbsd.org/softraid.4">softraid(4)</a> volume using
+the two “a” partitions. This will create a new drive called “sd0”. Run
+following:</p>
+<pre><code># bioctl -c 1 -l wd0a,wd1a softraid0 
+sd0 at scsibus1 targ 1 lun 0: SCSI2 0/direct fixed
+sd0: 10236MB, 512 bytes/sector, 20964233 sectors
+softraid0: SR RAID 1 volume attached as sd0 </code></pre>
+<p>where “-c” represents the RAID level and “-l” the chunk that will be
+used to create the RAID. These values can be adjusted to create other
+types of RAID arrays.</p>
+<p>After this is done, exit the shell and proceed with the normal
+installation (just remember to select the new RAID drive “sd0” as the
+root disk).</p>
+<pre><code># ^D
+erase ^?, werase ^W, kill ^U, intr ^C, status ^T
+
+Welcome to the OpenBSD/amd64 6.5 installation program.
+(I)nstall, (U)pgrade or (S)hell? i
+
+[...]
+
+Available disks are: wd0 wd1 sd0.
+Which one is the root disk? (or &#39;done&#39;) [wd0] sd0</code></pre>
+<p>And that’s it! Enjoy your software RAID OpenBSD system!</p>
+
+        </div>
+      </article>
+      <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>
+    </div>
+  </div>
+  <footer>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
+  </footer>
+</body>
+</html>

@@ -31,7 +31,7 @@ a:hover { text-decoration: underline; }
 .top-bar a { color: #9b1c51; font-weight: 500; }
 .top-bar a:hover { text-decoration: underline; }
 
-/* Header with local image */
+/* Header with original image */
 .site-header {
   background: #1a252f url('/images/header.jpg') center center / cover no-repeat;
   color: #fff;
@@ -126,6 +126,7 @@ pre {
 }
 pre code { background: none; padding: 0; }
 
+/* Sidebar-like recent posts */
 .recent-posts {
   background: #ffffff;
   padding: 28px 40px;
