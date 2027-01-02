@@ -33,16 +33,14 @@ def parse_frontmatter(text):
     return {}, text
 
 def md_to_html(md):
-    # Use pandoc if available, else very basic
     import subprocess
     try:
         result = subprocess.run(
-            ["pandoc", "-f", "markdown", "-t", "html", "--highlight-style=tango"],
+            ["pandoc", "-f", "markdown", "-t", "html", "--no-highlight"],
             input=md, capture_output=True, text=True, check=True
         )
         return result.stdout
     except Exception:
-        # fallback
         html = md
         html = re.sub(r'^### (.*)', r'<h3>\1</h3>', html, flags=re.M)
         html = re.sub(r'^## (.*)', r'<h2>\1</h2>', html, flags=re.M)
@@ -168,11 +166,90 @@ def build():
 </html>"""
     (PUBLIC / "index.html").write_text(index)
 
-    # copy about/contact if they exist
-    for f in ["about.html", "contact.html"]:
-        src = ROOT / f
-        if src.exists():
-            (PUBLIC / f).write_text(src.read_text())
+    # Consistent about page
+    about_html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Claud Computing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
+  </header>
+  <div id="content">
+    <div class="wrap">
+      <article class="entry">
+        <header class="entry-header">
+          <h1 class="entry-title">About</h1>
+        </header>
+        <div class="entry-content">
+          <h2>The scope of this blog</h2>
+          <p>I want to achieve two things with this blog. Firstly, with 12 years in this industry I want to give back to the community and help others advance in their careers, just as others helped me and secondly, to share my opinions and hacks on cloud architecture challenges that we as professionals face in the field.</p>
+          <h2>Background</h2>
+          <p>My name Claudiu-Florin Vasadi and I’m a cloud architect based in Central Europe. I’m running large scale cloud projects at several clients and I have particular expertise with OpenStack cloud infrastructure, Amazon Web Services and Kubernetes, being certified in the former and the latter.</p>
+          <h2>In my spare time</h2>
+          <p>I absolutely love getting away from behind a monitor and enjoying going on an adventure to interesting places. I blog about my adventures and I’ve taken a few photos that I would like to share – feel free to check out my travel blog here.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <footer>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
+  </footer>
+</body>
+</html>"""
+    (PUBLIC / "about.html").write_text(about_html)
+
+    # Consistent contact page
+    contact_html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact - Claud Computing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="top-bar">
+    <div class="wrap">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">LinkedIn</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="wrap"><h1 class="site-title"><a href="/">Claud Computing</a></h1></div>
+  </header>
+  <div id="content">
+    <div class="wrap">
+      <article class="entry">
+        <header class="entry-header">
+          <h1 class="entry-title">Contact</h1>
+        </header>
+        <div class="entry-content">
+          <p>For questions or collaboration, reach out via LinkedIn: <a href="https://www.linkedin.com/in/claudiuvasadi/" target="_blank">Claudiu-Florin Vasadi</a></p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <footer>
+    <p>Proudly powered by static HTML · Theme inspired by Toivo Lite by <a href="https://foxland.fi/">Foxland</a></p>
+  </footer>
+</body>
+</html>"""
+    (PUBLIC / "contact.html").write_text(contact_html)
 
     print(f"Built {len(posts)} posts → public/")
 

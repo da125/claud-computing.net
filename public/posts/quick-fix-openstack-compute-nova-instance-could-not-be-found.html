@@ -32,11 +32,9 @@ was exactly the case when I had to migrate a few instances some while
 back.</p>
 <p>Nova (openstack compute) reported all the instances in ERROR state.
 On a closer look with:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> list <span class="at">--all-t</span> <span class="at">--host</span> <span class="va">$hypervisor</span></span></code></pre></div>
+<pre class="bash"><code>nova list --all-t --host $hypervisor</code></pre>
 <p>or with the openstack client:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openstack</span> server list <span class="at">--all-projects</span> <span class="at">--host</span> <span class="va">$hypervisor</span></span></code></pre></div>
+<pre class="bash"><code>openstack server list --all-projects --host $hypervisor</code></pre>
 <p>they were indeed down.</p>
 <p>The logs showed a python traceroute ending with:</p>
 <blockquote>
@@ -50,12 +48,10 @@ zone.</p>
 or setting the state to active and then normally rebooting it, nova
 would magically find the instance on disk and happily power it on.
 Below, the 2 options:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> reboot <span class="at">--hard</span> <span class="va">$instance_id</span></span></code></pre></div>
+<pre class="bash"><code>nova reboot --hard $instance_id</code></pre>
 <p>or:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> reset-state <span class="at">--active</span> <span class="va">$instance_id</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nova</span> reboot <span class="va">$instance_id</span></span></code></pre></div>
+<pre class="bash"><code>nova reset-state --active $instance_id
+nova reboot $instance_id</code></pre>
 <p>Such a simple fix for what first appeared to be such a daunting
 task.</p>
 

@@ -33,17 +33,16 @@ certain string exists in another record.</p>
 <p>The below code will add a field called “_newfield” with value
 “OURSTRING” when the “log” record contains the exact same string at the
 beginning of the line. The regex can be further adjusted as needed.</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode xml"><code class="sourceCode xml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">filter</span> <span class="er">**</span>&gt;</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  @type parser</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  key_name log</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  reserve_data true</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  emit_invalid_record_to_error false</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">parse</span>&gt;</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    @type regexp</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    expression /^(?&lt;<span class="kw">_newfield</span>&gt;^OURSTRING)/</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">parse</span>&gt;</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">filter</span>&gt;</span></code></pre></div>
+<pre class="xml"><code>&lt;filter **&gt;
+  @type parser
+  key_name log
+  reserve_data true
+  emit_invalid_record_to_error false
+  &lt;parse&gt;
+    @type regexp
+    expression /^(?&lt;_newfield&gt;^OURSTRING)/
+  &lt;/parse&gt;
+&lt;/filter&gt;</code></pre>
 <p>“emit_invalid_record_to_error false” will avoid sending error logs if
 the regex does not match while “reserve_data true” will preserve the
 initial message and just add a field to it before passing it out

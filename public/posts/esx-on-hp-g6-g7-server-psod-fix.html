@@ -57,44 +57,34 @@ link</a>. To make it easier, rename them to something like
 HPE_ESX6.5.zip and HPE_ESX6.0.zip.</li>
 <li>Open up PowerCLI and do the following: Add the 6.5 bundle</li>
 </ol>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> C<span class="op">:</span>\HP</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Add<span class="op">-</span>EsxSoftwareDepot <span class="op">-</span>DepotUrl HPE_ESX6<span class="op">.</span><span class="fu">5</span><span class="op">.</span><span class="fu">zip</span></span></code></pre></div>
+<pre class="powershell"><code>cd C:\HP
+Add-EsxSoftwareDepot -DepotUrl HPE_ESX6.5.zip</code></pre>
 <h1 id="check-that-the-profile-was-loaded-and-the-vendor-is-hpe">check
 that the profile was loaded and the vendor is HPE</h1>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Get<span class="op">-</span>EsxImageProfile</span></code></pre></div>
+<pre class="powershell"><code>Get-EsxImageProfile</code></pre>
 <h1
 id="clone-the-profile-feel-free-to-specify-whatever-you-like-for-the-vendor-when-prompted">clone
 the profile (feel free to specify whatever you like for the “vendor”
 when prompted)</h1>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>New<span class="op">-</span>EsxImageProfile <span class="op">-</span>CloneProfile HPE<span class="op">-</span>ESXi<span class="op">-</span>6<span class="op">.</span><span class="fu">5</span><span class="op">.</span><span class="fu">0</span><span class="op">*</span> <span class="op">-</span>Name <span class="st">&quot;HPE-ESX-6.5-CUST&quot;</span></span></code></pre></div>
+<pre class="powershell"><code>New-EsxImageProfile -CloneProfile HPE-ESXi-6.5.0* -Name &quot;HPE-ESX-6.5-CUST&quot;</code></pre>
 <h1 id="double-check-the-profile-was-indeed-cloned">double check the
 profile was indeed cloned</h1>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Get<span class="op">-</span>EsxImageProfile</span></code></pre></div>
+<pre class="powershell"><code>Get-EsxImageProfile</code></pre>
 <h1 id="remove-the-hpe-smx-provider-driver-from-the-clone">Remove the
 “hpe-smx-provider” driver from the clone</h1>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Remove<span class="op">-</span>EsxSoftwarePackage HPE<span class="op">-</span>ESX<span class="op">-</span>6<span class="op">.</span><span class="fu">5</span><span class="op">-</span>CUST hpe<span class="op">-</span>smx<span class="op">-</span>provider</span></code></pre></div>
+<pre class="powershell"><code>Remove-EsxSoftwarePackage HPE-ESX-6.5-CUST hpe-smx-provider</code></pre>
 <h1 id="add-the-6.0-bundle">Add the 6.0 bundle</h1>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Add<span class="op">-</span>EsxSoftwareDepot <span class="op">-</span>DepotUrl HPE_ESX6<span class="op">.</span><span class="fu">0</span><span class="op">.</span><span class="fu">zip</span></span></code></pre></div>
+<pre class="powershell"><code>Add-EsxSoftwareDepot -DepotUrl HPE_ESX6.0.zip</code></pre>
 <h1 id="check-the-profile">check the profile</h1>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Get<span class="op">-</span>EsxImageProfile</span></code></pre></div>
+<pre class="powershell"><code>Get-EsxImageProfile</code></pre>
 <h1 id="check-driver-versions-from-both-bundles">check driver versions
 from both bundles</h1>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Get<span class="op">-</span>EsxSoftwarePackage <span class="op">|</span> findstr smx</span></code></pre></div>
+<pre class="powershell"><code>Get-EsxSoftwarePackage | findstr smx</code></pre>
 <h1 id="add-hpe-smx-provider-version-6.00-to-the-custom-profile">Add
 hpe-smx-provider version 6.00 to the custom profile</h1>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>add<span class="op">-</span>esxsoftwarepackage <span class="op">-</span>imageprofile HPE<span class="op">-</span>ESX<span class="op">-</span>6<span class="op">.</span><span class="fu">5</span><span class="op">-</span>CUST <span class="op">-</span>softwarepackage <span class="st">&quot;hpe-smx-provider 600.03.11.00.9-2768847&quot;</span></span></code></pre></div>
+<pre class="powershell"><code>add-esxsoftwarepackage -imageprofile HPE-ESX-6.5-CUST -softwarepackage &quot;hpe-smx-provider 600.03.11.00.9-2768847&quot;</code></pre>
 <h1 id="export-the-profile-to-an-iso">Export the profile to an ISO</h1>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>Export<span class="op">-</span>EsxImageProfile <span class="op">-</span>ImageProfile HPE<span class="op">-</span>ESX<span class="op">-</span>6<span class="op">.</span><span class="fu">5</span><span class="op">-</span>CUST <span class="op">-</span>ExportToIso <span class="op">-</span>filepath <span class="st">&quot;HPE-ESX-6.5-CUST.iso&quot;</span></span></code></pre></div>
+<pre class="powershell"><code>Export-EsxImageProfile -ImageProfile HPE-ESX-6.5-CUST -ExportToIso -filepath &quot;HPE-ESX-6.5-CUST.iso&quot;</code></pre>
 <h2 id="the-results">The results</h2>
 <p>(Screenshots omitted in static version)</p>
 <h2 id="download-links">Download links</h2>

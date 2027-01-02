@@ -42,32 +42,27 @@ is the image we want to share, “project_name” is the project (or tenant)
 we want to share the image with and “tenant_ID” is, well, the ID of the
 tenant that we want to have the image in.</li>
 </ol>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">image_ID</span><span class="op">=</span>1234-567-89012-34567-890123</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">project_name</span><span class="op">=</span>dev_tenant</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">tenant_ID</span><span class="op">=</span>a1b2c3d4e4</span></code></pre></div>
+<pre class="bash"><code>export image_ID=1234-567-89012-34567-890123
+export project_name=dev_tenant
+export tenant_ID=a1b2c3d4e4</code></pre>
 <ol type="1">
 <li>As mentioned before, we need to add the project ID as a member of
 the image:</li>
 </ol>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openstack</span> image add project <span class="va">$image_ID</span> <span class="va">$project_name</span></span></code></pre></div>
+<pre class="bash"><code>openstack image add project $image_ID $project_name</code></pre>
 <ol start="2" type="1">
 <li>Sharing is not enough. We also need to accept the share from the
 target tenant:</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">OS_TENANT_ID</span><span class="op">=</span><span class="va">$tenant_ID</span> <span class="ex">glance</span> member-update <span class="va">$image_ID</span> <span class="va">$tenant_ID</span> accepted</span></code></pre></div>
+<pre class="bash"><code>OS_TENANT_ID=$tenant_ID glance member-update $image_ID $tenant_ID accepted</code></pre>
 <ol start="3" type="1">
 <li>Last but not least, confirm the image was indeed shared
 (accepted):</li>
 </ol>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">OS_TENANT_ID</span><span class="op">=</span><span class="va">$tenant_ID</span> <span class="ex">openstack</span> image show <span class="va">$image_ID</span></span></code></pre></div>
+<pre class="bash"><code>OS_TENANT_ID=$tenant_ID openstack image show $image_ID</code></pre>
 <p>So, how about un-sharing? Easy as pie, it’s as simple as removing the
 project from the image:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openstack</span> image remove project <span class="va">$image_ID</span> <span class="va">$project_name</span></span></code></pre></div>
+<pre class="bash"><code>openstack image remove project $image_ID $project_name</code></pre>
 
         </div>
       </article>
