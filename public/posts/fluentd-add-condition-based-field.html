@@ -26,13 +26,9 @@
           <div class="entry-meta">Posted on 2018-12-12 · Fluentd</div>
         </header>
         <div class="entry-content">
-          <p>fluentd is an amazing piece of software but can sometimes give one a
-hard time. Case in point, how can one add a field to an output only if a
-certain string exists in another record.</p>
+          <p>fluentd is an amazing piece of software but can sometimes give one a hard time. Case in point, how can one add a field to an output only if a certain string exists in another record.</p>
 <p>Turns out with a little regex, it’s decently simple.</p>
-<p>The below code will add a field called “_newfield” with value
-“OURSTRING” when the “log” record contains the exact same string at the
-beginning of the line. The regex can be further adjusted as needed.</p>
+<p>The below code will add a field called “_newfield” with value “OURSTRING” when the “log” record contains the exact same string at the beginning of the line. The regex can be further adjusted as needed.</p>
 <pre class="xml"><code>&lt;filter **&gt;
   @type parser
   key_name log
@@ -42,12 +38,9 @@ beginning of the line. The regex can be further adjusted as needed.</p>
     @type regexp
     expression /^(?&lt;_newfield&gt;^OURSTRING)/
   &lt;/parse&gt;
-&lt;/filter&gt;</code></pre>
-<p>“emit_invalid_record_to_error false” will avoid sending error logs if
-the regex does not match while “reserve_data true” will preserve the
-initial message and just add a field to it before passing it out
-further.</p>
-
+&lt;/filter&gt;
+</code></pre>
+<p>“emit_invalid_record_to_error false” will avoid sending error logs if the regex does not match while “reserve_data true” will preserve the initial message and just add a field to it before passing it out further.</p>
         </div>
       </article>
       <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>

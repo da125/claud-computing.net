@@ -26,35 +26,25 @@
           <div class="entry-meta">Posted on 2020-05-13 · OpenStack</div>
         </header>
         <div class="entry-content">
-          <p>Sometimes in the life of a cloud admin, we run across issues that
-seem quite daunting at first, but come out as trivial in the end. This
-was exactly the case when I had to migrate a few instances some while
-back.</p>
-<p>Nova (openstack compute) reported all the instances in ERROR state.
-On a closer look with:</p>
-<pre class="bash"><code>nova list --all-t --host $hypervisor</code></pre>
+          <p>Sometimes in the life of a cloud admin, we run across issues that seem quite daunting at first, but come out as trivial in the end. This was exactly the case when I had to migrate a few instances some while back.</p>
+<p>Nova (openstack compute) reported all the instances in ERROR state. On a closer look with:</p>
+<pre class="bash"><code>nova list --all-t --host $hypervisor
+</code></pre>
 <p>or with the openstack client:</p>
-<pre class="bash"><code>openstack server list --all-projects --host $hypervisor</code></pre>
+<pre class="bash"><code>openstack server list --all-projects --host $hypervisor
+</code></pre>
 <p>they were indeed down.</p>
 <p>The logs showed a python traceroute ending with:</p>
-<blockquote>
-<p>InstanceNotFound: Instance instance-00000084 could not be found.</p>
-</blockquote>
-<p>The instance files were present on disk, the permissions looked fine,
-the directory structure was fine, SElinux looked good, qemu reported a
-healthy disk image when querying it; it’s as if nova was in the twilight
-zone.</p>
-<p>Turns out the fix was trivial. By simply hard rebooting the instance
-or setting the state to active and then normally rebooting it, nova
-would magically find the instance on disk and happily power it on.
-Below, the 2 options:</p>
-<pre class="bash"><code>nova reboot --hard $instance_id</code></pre>
+<p>&gt; InstanceNotFound: Instance instance-00000084 could not be found.</p>
+<p>The instance files were present on disk, the permissions looked fine, the directory structure was fine, SElinux looked good, qemu reported a healthy disk image when querying it; it’s as if nova was in the twilight zone.</p>
+<p>Turns out the fix was trivial. By simply hard rebooting the instance or setting the state to active and then normally rebooting it, nova would magically find the instance on disk and happily power it on. Below, the 2 options:</p>
+<pre class="bash"><code>nova reboot --hard $instance_id
+</code></pre>
 <p>or:</p>
 <pre class="bash"><code>nova reset-state --active $instance_id
-nova reboot $instance_id</code></pre>
-<p>Such a simple fix for what first appeared to be such a daunting
-task.</p>
-
+nova reboot $instance_id
+</code></pre>
+<p>Such a simple fix for what first appeared to be such a daunting task.</p>
         </div>
       </article>
       <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>

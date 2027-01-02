@@ -26,20 +26,16 @@
           <div class="entry-meta">Posted on 2019-01-04 · WordPress</div>
         </header>
         <div class="entry-content">
-          <p>My current web infrastructure includes an LB that does SSL
-termination via pound and several web servers behind it. Unfortunately
-WordPress gets confused when dealing with this scenario and will serve,
-among others, images and CSS over HTTP, and text over HTTPS.</p>
-<p>To get around this, all we have to do is edit
-<strong>wp-config.php</strong> and add the following code:</p>
-<pre class="php"><code>if ( (!empty( $_SERVER[&#39;HTTP_X_FORWARDED_HOST&#39;])) ||
-     (!empty( $_SERVER[&#39;HTTP_X_FORWARDED_FOR&#39;])) ) {
+          <p>My current web infrastructure includes an LB that does SSL termination via pound and several web servers behind it. Unfortunately WordPress gets confused when dealing with this scenario and will serve, among others, images and CSS over HTTP, and text over HTTPS.</p>
+<p>To get around this, all we have to do is edit <strong>wp-config.php</strong> and add the following code:</p>
+<pre class="php"><code>if ( (!empty( $_SERVER[&#x27;HTTP_X_FORWARDED_HOST&#x27;])) ||
+     (!empty( $_SERVER[&#x27;HTTP_X_FORWARDED_FOR&#x27;])) ) {
 
-    $_SERVER[&#39;HTTP_HOST&#39;] = $_SERVER[&#39;HTTP_X_FORWARDED_HOST&#39;];
-    $_SERVER[&#39;HTTPS&#39;] = &#39;on&#39;;
-}</code></pre>
+    $_SERVER[&#x27;HTTP_HOST&#x27;] = $_SERVER[&#x27;HTTP_X_FORWARDED_HOST&#x27;];
+    $_SERVER[&#x27;HTTPS&#x27;] = &#x27;on&#x27;;
+}
+</code></pre>
 <p>Make sure to restart your web server!</p>
-
         </div>
       </article>
       <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>

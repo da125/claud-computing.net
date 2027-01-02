@@ -33,22 +33,106 @@ def parse_frontmatter(text):
     return {}, text
 
 def md_to_html(md):
-    import subprocess
-    try:
-        result = subprocess.run(
-            ["pandoc", "-f", "markdown", "-t", "html", "--no-highlight"],
-            input=md, capture_output=True, text=True, check=True
-        )
-        return result.stdout
-    except Exception:
-        html = md
-        html = re.sub(r'^### (.*)', r'<h3>\1</h3>', html, flags=re.M)
-        html = re.sub(r'^## (.*)', r'<h2>\1</h2>', html, flags=re.M)
-        html = re.sub(r'^# (.*)', r'<h1>\1</h1>', html, flags=re.M)
-        html = re.sub(r'\*\*(.*?)\*\*', r'<strong>\1</strong>', html)
-        html = re.sub(r'`([^`]+)`', r'<code>\1</code>', html)
-        html = html.replace('\n\n', '</p><p>')
-        return f'<p>{html}</p>'
+    """Pure Python markdown to HTML. No external dependencies."""
+    import html as html_lib
+
+    # Protect code blocks first
+    code_blocks = []
+    def save_code(m):
+        lang = m.group(1) or ""
+        code = m.group(2)
+        code_blocks.append((lang, code))
+        return f"\n\nCODEBLOCK_{len(code_blocks)-1}\n\n"
+    md = re.sub(r'```(\w*)\n(.*?)```', save_code, md, flags=re.S)
+
+    # Inline code
+    inline_codes = []
+    def save_inline(m):
+        inline_codes.append(m.group(1))
+        return f"INLINECODE_{len(inline_codes)-1}"
+    md = re.sub(r'`([^`]+)`', save_inline, md)
+
+    # Escape HTML
+    md = html_lib.escape(md)
+
+    # Headers
+    md = re.sub(r'^### (.+)$', r'<h3>\1</h3>', md, flags=re.M)
+    md = re.sub(r'^## (.+)$', r'<h2>\1</h2>', md, flags=re.M)
+    md = re.sub(r'^# (.+)$', r'<h1>\1</h1>', md, flags=re.M)
+
+    # Bold / italic
+    md = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', md)
+    md = re.sub(r'\*(.+?)\*', r'<em>\1</em>', md)
+
+    # Links
+    md = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', md)
+
+    # Lists
+    lines = md.split('\n')
+    out = []
+    in_ul = False
+    in_ol = False
+    for line in lines:
+        stripped = line.strip()
+        if re.match(r'^[-*] ', stripped):
+            if not in_ul:
+                if in_ol:
+                    out.append('</ol>')
+                    in_ol = False
+                out.append('<ul>')
+                in_ul = True
+            out.append('<li>' + stripped[2:] + '</li>')
+        elif re.match(r'^\d+\. ', stripped):
+            if not in_ol:
+                if in_ul:
+                    out.append('</ul>')
+                    in_ul = False
+                out.append('<ol>')
+                in_ol = True
+            out.append('<li>' + re.sub(r'^\d+\. ', '', stripped) + '</li>')
+        else:
+            if in_ul:
+                out.append('</ul>')
+                in_ul = False
+            if in_ol:
+                out.append('</ol>')
+                in_ol = False
+            out.append(line)
+    if in_ul:
+        out.append('</ul>')
+    if in_ol:
+        out.append('</ol>')
+    md = '\n'.join(out)
+
+    # Paragraphs
+    parts = re.split(r'\n\s*\n', md)
+    html_parts = []
+    for p in parts:
+        p = p.strip()
+        if not p:
+            continue
+        if p.startswith('<h') or p.startswith('<ul') or p.startswith('<ol') or p.startswith('<pre') or p.startswith('CODEBLOCK_'):
+            html_parts.append(p)
+        else:
+            html_parts.append('<p>' + p.replace('\n', ' ') + '</p>')
+    html = '\n'.join(html_parts)
+
+    # Restore code blocks
+    def restore_code(m):
+        idx = int(m.group(1))
+        lang, code = code_blocks[idx]
+        escaped = html_lib.escape(code)
+        cls = f' class="{lang}"' if lang else ''
+        return f'<pre{cls}><code>{escaped}</code></pre>'
+    html = re.sub(r'CODEBLOCK_(\d+)', restore_code, html)
+
+    # Restore inline code
+    def restore_inline(m):
+        idx = int(m.group(1))
+        return f'<code>{html_lib.escape(inline_codes[idx])}</code>'
+    html = re.sub(r'INLINECODE_(\d+)', restore_inline, html)
+
+    return html
 
 def build():
     PUBLIC.mkdir(exist_ok=True)

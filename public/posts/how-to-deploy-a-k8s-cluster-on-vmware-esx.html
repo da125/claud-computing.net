@@ -26,104 +26,81 @@
           <div class="entry-meta">Posted on 2020-01-24 · Kubernetes, VMware</div>
         </header>
         <div class="entry-content">
-          <p>k8s, vmware, ansible, metalLB, prometheus, grafana, alertmanager,
-metrics-server, harbor, clair, notary</p>
-<p>If you’re short on resources in your home lab and simply can’t deploy
-an OpenStack private cloud to play around with, this tutorial will walk
-you through setting up a highly-available k8s cluster on VMware ESX vms.
-The principles used to deploy them very much resemble those used to
-deploy OpenStack instances so you’ll be able to quickly and effectively
-walk through the very first step in this tutorial.</p>
-<p>The k8s cluster we’ll be deploying will have 3x master and 3x worker
-nodes and will use <a href="https://metallb.universe.tf/">metalLB</a>
-for bare-metal load balancing, <a
-href="https://prometheus.io/">prometheus</a>, <a
-href="https://grafana.com/">grafana</a> and <a
-href="https://prometheus.io/docs/alerting/alertmanager/">alertmanager</a>
-for monitoring, metrics and reporting and <a
-href="https://goharbor.io/">harbor</a> with clair and notary for image
-repository, signing and scanning.</p>
+          <p>k8s, vmware, ansible, metalLB, prometheus, grafana, alertmanager, metrics-server, harbor, clair, notary</p>
+<p>If you’re short on resources in your home lab and simply can’t deploy an OpenStack private cloud to play around with, this tutorial will walk you through setting up a highly-available k8s cluster on VMware ESX vms. The principles used to deploy them very much resemble those used to deploy OpenStack instances so you’ll be able to quickly and effectively walk through the very first step in this tutorial.</p>
+<p>The k8s cluster we’ll be deploying will have 3x master and 3x worker nodes and will use <a href="https://metallb.universe.tf/">metalLB</a> for bare-metal load balancing, <a href="https://prometheus.io/">prometheus</a>, <a href="https://grafana.com/">grafana</a> and <a href="https://prometheus.io/docs/alerting/alertmanager/">alertmanager</a> for monitoring, metrics and reporting and <a href="https://goharbor.io/">harbor</a> with clair and notary for image repository, signing and scanning.</p>
 <p>We will be:</p>
 <ul>
-<li>checking out and customising <a
-href="https://github.com/cloudmaniac/ansible-deploy-vmware-vm">ansible-deploy-vmware-vm</a></li>
+<li>checking out and customising <a href="https://github.com/cloudmaniac/ansible-deploy-vmware-vm">ansible-deploy-vmware-vm</a></li>
 <li>creating vms from templates</li>
-<li>setting up:
-<ul>
-<li>the k8s cluster via <a
-href="https://github.com/kubernetes-sigs/kubespray">kubespray</a></li>
+<li>setting up:</li>
+<li>the k8s cluster via <a href="https://github.com/kubernetes-sigs/kubespray">kubespray</a></li>
 <li>metalLB</li>
 <li>prometheus, grafana and alertmanager</li>
 <li>metrics-server</li>
 <li>harbor</li>
 <li>notary and clair</li>
-</ul></li>
 </ul>
 <p>What we won’t be doing is:</p>
 <ul>
-<li>setting up VMwareESX (see <a
-href="https://www.youtube.com/watch?v=tVsepuLiXK8">here</a>)</li>
-<li>creating a VMware template (see <a
-href="https://www.youtube.com/watch?v=iaxNa4K2mVI">here</a>)</li>
+<li>setting up VMwareESX (see <a href="https://www.youtube.com/watch?v=tVsepuLiXK8">here</a>)</li>
+<li>creating a VMware template (see <a href="https://www.youtube.com/watch?v=iaxNa4K2mVI">here</a>)</li>
 </ul>
 <p>INFO: the VMware templates were made after an Ubuntu 18.04 vm.</p>
-<h2
-id="step-1-deploy-multiple-vmware-virtual-machines-from-a-template">STEP
-1 — deploy multiple VMWare virtual machines from a template</h2>
-<p>Deploy the vm’s via Ansible. First and foremost, checkout <a
-href="https://github.com/cloudmaniac/ansible-deploy-vmware-vm">ansible-deploy-vmware-vm</a>
-and cd to it.</p>
+<h2>STEP 1 — deploy multiple VMWare virtual machines from a template</h2>
+<p>Deploy the vm’s via Ansible. First and foremost, checkout <a href="https://github.com/cloudmaniac/ansible-deploy-vmware-vm">ansible-deploy-vmware-vm</a> and cd to it.</p>
 <pre class="bash"><code>git clone https://github.com/cloudmaniac/ansible-deploy-vmware-vm.git
-cd ansible-deploy-vmware-vm</code></pre>
-<p>Second, we need to tell ansible how to connect to our VMware ESX
-cluster. Edit or create the <strong>answerfile.yml</strong> and fill in
-the self explanatory blanks:</p>
+cd ansible-deploy-vmware-vm
+</code></pre>
+<p>Second, we need to tell ansible how to connect to our VMware ESX cluster. Edit or create the <strong>answerfile.yml</strong> and fill in the self explanatory blanks:</p>
 <pre class="yaml"><code> Infrastructure
 # - Defines the vCenter / vSphere environment
-deploy_vsphere_host: &#39;&lt;vsphere_ip&gt;&#39;
-deploy_vsphere_user: &#39;&lt;username&gt;&#39;
-deploy_vsphere_password: &#39;&lt;password&gt;&#39;
-deploy_vsphere_datacenter: &#39;&lt;datacenter&gt;&#39;
-deploy_vsphere_folder: &#39;&#39;
-esxi_hostname: &#39;&lt;esx_hostname&gt;&#39;
+deploy_vsphere_host: &#x27;&lt;vsphere_ip&gt;&#x27;
+deploy_vsphere_user: &#x27;&lt;username&gt;&#x27;
+deploy_vsphere_password: &#x27;&lt;password&gt;&#x27;
+deploy_vsphere_datacenter: &#x27;&lt;datacenter&gt;&#x27;
+deploy_vsphere_folder: &#x27;&#x27;
+esxi_hostname: &#x27;&lt;esx_hostname&gt;&#x27;
 
 # Guest
 # - Describes virtual machine common options
-guest_network: &#39;&lt;network_name&gt;&#39;
-guest_netmask: &#39;&lt;netmask&gt;&#39;
-guest_gateway: &#39;&lt;gw&gt;&#39;
-guest_dns_server: &#39;&lt;dns&gt;&#39;
-guest_domain_name: &#39;&lt;domain_name&gt;&#39;
-guest_id: &#39;&lt;guestID&gt;&#39;
-guest_memory: &#39;&lt;RAM&gt;&#39;
-guest_vcpu: &#39;&lt;CPU_cores&gt;&#39;
-guest_template: &#39;&lt;template_name&gt;&#39;</code></pre>
-<p>Define the vms we want to deploy. Sample
-<strong>vms-to-deploy</strong>:</p>
+guest_network: &#x27;&lt;network_name&gt;&#x27;
+guest_netmask: &#x27;&lt;netmask&gt;&#x27;
+guest_gateway: &#x27;&lt;gw&gt;&#x27;
+guest_dns_server: &#x27;&lt;dns&gt;&#x27;
+guest_domain_name: &#x27;&lt;domain_name&gt;&#x27;
+guest_id: &#x27;&lt;guestID&gt;&#x27;
+guest_memory: &#x27;&lt;RAM&gt;&#x27;
+guest_vcpu: &#x27;&lt;CPU_cores&gt;&#x27;
+guest_template: &#x27;&lt;template_name&gt;&#x27;
+</code></pre>
+<p>Define the vms we want to deploy. Sample <strong>vms-to-deploy</strong>:</p>
 <pre class="ini"><code>[prod-k8s-master]
-prod-k8s-master01 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Master #1&#39;
-prod-k8s-master02 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Master #2&#39;
-prod-k8s-master03 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Master #3&#39;
+prod-k8s-master01 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Master #1&#x27;
+prod-k8s-master02 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Master #2&#x27;
+prod-k8s-master03 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Master #3&#x27;
 
 [prod-k8s-workers]
-prod-k8s-worker01 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Worker #01&#39;
-prod-k8s-worker02 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Worker #02&#39;
-prod-k8s-worker03 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Worker #03&#39;
+prod-k8s-worker01 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Worker #01&#x27;
+prod-k8s-worker02 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Worker #02&#x27;
+prod-k8s-worker03 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Worker #03&#x27;
 
 [prod-k8s-harbor]
-prod-k8s-harbor01 deploy_vsphere_datastore=&#39;ESX2&#39; guest_custom_ip=&#39;&lt;ip&gt;&#39; guest_notes=&#39;Harbor #01&#39;</code></pre>
-<p>Define the playbook. Sample
-<strong>deploy-k8s-vms-prod.yml:</strong></p>
+prod-k8s-harbor01 deploy_vsphere_datastore=&#x27;ESX2&#x27; guest_custom_ip=&#x27;&lt;ip&gt;&#x27; guest_notes=&#x27;Harbor #01&#x27;
+</code></pre>
+<p>Define the playbook. Sample <strong>deploy-k8s-vms-prod.yml:</strong></p>
 <pre class="yaml"><code>---
 - hosts: all
   gather_facts: false
   vars_files:
     - answerfile.yml
   roles:
-     - deploy-vsphere-template</code></pre>
+     - deploy-vsphere-template
+</code></pre>
 <p>Let’s deploy the vms:</p>
-<pre class="bash"><code>ansible-playbook -vv -i vms-to-deploy deploy-k8s-vms-prod.yml</code></pre>
-<h2 id="step-2">STEP 2</h2>
+<pre class="bash"><code>ansible-playbook -vv -i vms-to-deploy deploy-k8s-vms-prod.yml
+</code></pre>
+<h2>STEP 2</h2>
 <p>Deploy the k8s cluster on top of the created vms.</p>
 <pre class="bash"><code>sudo pip install -r requirements.txt
 
@@ -133,7 +110,8 @@ cp -rfp inventory/sample inventory/mycluster
 # declare all the k8s cluster IPs (masters and workers only)
 declare -a IPS=(x.x.x.x y.y.y.y z.z.z.z)
 # see below samples before running this cmd
-CONFIG_FILE=inventory/mycluster/hosts-prod.yml python3 contrib/inventory_builder/inventory.py ${IPS[@]}</code></pre>
+CONFIG_FILE=inventory/mycluster/hosts-prod.yml python3 contrib/inventory_builder/inventory.py ${IPS[@]}
+</code></pre>
 <p>sample <strong>hosts-prod.yaml</strong>:</p>
 <pre class="yaml"><code>all:
   hosts:
@@ -182,11 +160,10 @@ CONFIG_FILE=inventory/mycluster/hosts-prod.yml python3 contrib/inventory_builder
         kube-master:
         kube-node:
     calico-rr:
-      hosts: {}</code></pre>
-<p>sample <strong>inventory.ini</strong> (make sure the inventory file
-contains the vm’s proper name (ie. the ones defined under
-“ansible-deploy-vmware-vm/vms-to-deploy”))</p>
-<pre class="ini"><code># ## Configure &#39;ip&#39; variable to bind kubernetes services on a
+      hosts: {}
+</code></pre>
+<p>sample <strong>inventory.ini</strong> (make sure the inventory file contains the vm’s proper name (ie. the ones defined under “ansible-deploy-vmware-vm/vms-to-deploy”))</p>
+<pre class="ini"><code># ## Configure &#x27;ip&#x27; variable to bind kubernetes services on a
 # ## different ip than the default iface
 # ## We should set etcd_member_name for etcd cluster. The node that is not a etcd member do not need to set the value, or can set the empty string value.
 [all]
@@ -218,21 +195,20 @@ contains the vm’s proper name (ie. the ones defined under
 
 [k8s-cluster:children]
 kube-master
-kube-node</code></pre>
+kube-node
+</code></pre>
 <p>Run the playbook to create the cluster:</p>
-<pre class="bash"><code>ansible-playbook -vvv -i inventory/mycluster/hosts-prod.yml --become --become-user=root cluster.yml</code></pre>
-<h2 id="step-3">STEP 3</h2>
-<p>MetalLB is a bare-metal load balancer for k8s that makes your current
-network extend into your k8s cluster.</p>
-<p>Connect to one of the master nodes over ssh and setup your
-environment:</p>
-<pre class="bash"><code>source &lt;(kubectl completion bash) # or zsh</code></pre>
-<p>Deploy metalLB by performing the following on one of the master
-nodes:</p>
-<pre class="bash"><code>kubectl apply -f https://raw.githubusercontent.com/google/metallb/v0.8.3/manifests/metallb.yaml</code></pre>
-<p>MetalLB remains idle until configured. As such, we need to define an
-IP range the k8s cluster can use and that is outside of any DHCP
-pool.</p>
+<pre class="bash"><code>ansible-playbook -vvv -i inventory/mycluster/hosts-prod.yml --become --become-user=root cluster.yml
+</code></pre>
+<h2>STEP 3</h2>
+<p>MetalLB is a bare-metal load balancer for k8s that makes your current network extend into your k8s cluster.</p>
+<p>Connect to one of the master nodes over ssh and setup your environment:</p>
+<pre class="bash"><code>source &lt;(kubectl completion bash) # or zsh
+</code></pre>
+<p>Deploy metalLB by performing the following on one of the master nodes:</p>
+<pre class="bash"><code>kubectl apply -f https://raw.githubusercontent.com/google/metallb/v0.8.3/manifests/metallb.yaml
+</code></pre>
+<p>MetalLB remains idle until configured. As such, we need to define an IP range the k8s cluster can use and that is outside of any DHCP pool.</p>
 <pre class="bash"><code>cat &lt;&lt;EOF | kubectl apply -f - 
 apiVersion: v1
 kind: ConfigMap
@@ -246,10 +222,12 @@ data:
       protocol: layer2
       addresses:
       - &lt;ip_range_start&gt;-&lt;ip_range_end&gt;
-EOF</code></pre>
+EOF
+</code></pre>
 <p>Check the status of the pods with:</p>
-<pre class="bash"><code>kubectl -n metallb-system get po</code></pre>
-<h2 id="step-4">STEP 4</h2>
+<pre class="bash"><code>kubectl -n metallb-system get po
+</code></pre>
+<h2>STEP 4</h2>
 <p>Install prometheus, grafana and alertmanager:</p>
 <pre class="bash"><code>git clone https://github.com/coreos/kube-prometheus.git
 cd kube-prometheus
@@ -258,32 +236,32 @@ until kubectl get servicemonitors --all-namespaces ; do date; sleep 1; echo &quo
 kubectl create -f manifests/
 
 # To teardown the stack:
-#kubectl delete -f manifests/</code></pre>
-<p>In order to access the dashboards via the LoadBalancer IPs, we need
-to change a few service types from “ClusterIP” to “LoadBalancer”:</p>
+#kubectl delete -f manifests/
+</code></pre>
+<p>In order to access the dashboards via the LoadBalancer IPs, we need to change a few service types from “ClusterIP” to “LoadBalancer”:</p>
 <pre class="bash"><code>kubectl -n monitoring edit svc prometheus-k8s
 kubectl -n monitoring edit svc grafana
 kubectl -n monitoring edit svc alertmanager-main
 
 # Get the external IP for the edited services
-kubectl -n monitoring get svc</code></pre>
-<p>In order to access the web interface of these services, use the
-following ports:</p>
+kubectl -n monitoring get svc
+</code></pre>
+<p>In order to access the web interface of these services, use the following ports:</p>
 <ul>
 <li>grafana -&gt; 3000 (default usr/pass is admin/admin)</li>
 <li>prometheus -&gt; 9090</li>
 <li>alertmanager -&gt; 9093</li>
 </ul>
-<h2 id="step-5">STEP 5</h2>
-<p>Installing the metrics-server or how to get “kubectl top nodes” and
-“kubectl top pods” to work.</p>
+<h2>STEP 5</h2>
+<p>Installing the metrics-server or how to get “kubectl top nodes” and “kubectl top pods” to work.</p>
 <pre class="bash"><code>git clone https://github.com/kubernetes-incubator/metrics-server.git
 cd metrics-server
 kubectl create -f deploy/1.8+/
 
 kubectl top nodes
-kubectl top pods --all-namespaces</code></pre>
-<h2 id="step-6">STEP 6</h2>
+kubectl top pods --all-namespaces
+</code></pre>
+<h2>STEP 6</h2>
 <p>Installing Harbor with clair and notary support.</p>
 <p>ssh to your harbor vm and install docker and docker-compose:</p>
 <pre class="bash"><code>curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
@@ -298,9 +276,11 @@ sudo curl -L &quot;https://github.com/docker/compose/releases/download/1.25.3/do
 sudo chmod +x /usr/local/bin/docker-compose
 
 # allow  users to use docker without administrator privileges
-sudo usermod -aG docker $USER</code></pre>
+sudo usermod -aG docker $USER
+</code></pre>
 <p>Logout and login and check docker:</p>
-<pre class="bash"><code>docker info</code></pre>
+<pre class="bash"><code>docker info
+</code></pre>
 <p>Time to generate SSL certificates:</p>
 <pre class="bash"><code># generate a certificate authority
 openssl req -newkey rsa:4096 -nodes -sha256 -keyout ca.key -x509 -days 3650 -out ca.crt
@@ -316,11 +296,13 @@ subjectAltName = IP:&lt;ip&gt;
 openssl x509 -req -days 3650 -in prod-k8s-harbor01.lab.local.csr -CA ca.crt -CAkey ca.key -CAcreateserial -extfile extfile.cnf -out prod-k8s-harbor01.lab.local.crt
 
 # copy the certificate to /etc/ssl/certs.
-sudo cp *.crt *.key /etc/ssl/certs</code></pre>
+sudo cp *.crt *.key /etc/ssl/certs
+</code></pre>
 <p>Download and install Harbor:</p>
 <pre class="bash"><code>wget https://github.com/goharbor/harbor/releases/download/v1.9.4/harbor-online-installer-v1.9.4.tgz
 tar xvzf harbor-online-installer-v1.9.4.tgz
-cd harbor</code></pre>
+cd harbor
+</code></pre>
 <p>Edit harbor.yml and change a few options:</p>
 <pre class="yaml"><code>hostname: &lt;harbor_ip&gt;
 
@@ -331,9 +313,11 @@ https:
   port: 443
   certificate: /etc/ssl/certs/prod-k8s-harbor01.lab.local.crt
   private_key: /etc/ssl/certs/prod-k8s-harbor01.lab.local.key
-harbor_admin_password: &lt;your_admin_pass&gt;</code></pre>
+harbor_admin_password: &lt;your_admin_pass&gt;
+</code></pre>
 <p>Finally, install Harbor, enabling clair and notary:</p>
-<pre class="bash"><code>sudo ./install.sh --with-notary --with-clair</code></pre>
+<pre class="bash"><code>sudo ./install.sh --with-notary --with-clair
+</code></pre>
 <p>Configure the docker daemon on each of your worker nodes and</p>
 <pre class="bash"><code>export harbor_ip=&lt;harbor_local_ip&gt;
 declare -a IPS=(&lt;k8s_master1&gt; &lt;k8s_master2&gt; &lt;k8s_master3&gt;)
@@ -342,24 +326,23 @@ for i in ${IPS[@]}; do
   ssh $i &quot;sudo mkdir -p /etc/docker/certs.d/$harbor_ip &amp;&amp; \
     sudo mv ca.crt /etc/docker/certs.d/$harbor_ip/ &amp;&amp; \
     sudo systemctl restart docker&quot;
-done</code></pre>
+done
+</code></pre>
 <p>Login to a k8s master node and create a secret object for harbor:</p>
 <pre class="bash"><code>kubectl create secret docker-registry harbor \
 --docker-server=https://&lt;harbor_ip&gt; \
 --docker-username=admin \
 --docker-email=admin@claud-computing.net \
---docker-password=&#39;&lt;your_harbor_admin_password&gt;&#39;</code></pre>
-<p>Login to the harbor web-interface and create a new repository called
-“private”.</p>
-<p>To deploy images to Harbor, we need to pull them, tag them and push
-them. From the harbor machine (or any other that has the certificates in
-place as above), perform the following:</p>
+--docker-password=&#x27;&lt;your_harbor_admin_password&gt;&#x27;
+</code></pre>
+<p>Login to the harbor web-interface and create a new repository called “private”.</p>
+<p>To deploy images to Harbor, we need to pull them, tag them and push them. From the harbor machine (or any other that has the certificates in place as above), perform the following:</p>
 <pre class="bash"><code>docker pull gcr.io/kuar-demo/kuard-amd64:1
 docker tag gcr.io/kuar-demo/kuard-amd64:1 &lt;harbor_ip&gt;/private/kuard:v1
 docker login &lt;harbor_ip&gt;
-docker push &lt;harbor_ip&gt;/private/kuard:v1</code></pre>
-<p>Deploy the kuard app on k8s. ssh to a node where you have access to
-the cluster and create kuard-deployment.yaml:</p>
+docker push &lt;harbor_ip&gt;/private/kuard:v1
+</code></pre>
+<p>Deploy the kuard app on k8s. ssh to a node where you have access to the cluster and create kuard-deployment.yaml:</p>
 <pre class="yaml"><code>apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -380,38 +363,34 @@ spec:
       - name: kuard
         image: &lt;harbor_ip&gt;/private/kuard:v1
       imagePullSecrets:
-      - name: harbor</code></pre>
+      - name: harbor
+</code></pre>
 <p>Apply it.</p>
 <pre class="bash"><code>kubectl create -f kuard-deployment.yaml
-kubectl get po</code></pre>
-<h2 id="step-7">STEP 7</h2>
+kubectl get po
+</code></pre>
+<h2>STEP 7</h2>
 <p>Signing docker images with Notary. Install it first:</p>
 <pre class="bash"><code>sudo wget https://github.com/theupdateframework/notary/releases/download/v0.6.1/notary-Linux-amd64 -O /usr/local/bin/notary
-sudo chmod +x /usr/local/bin/notary</code></pre>
-<p>Enable the Docker Content Trust and then push the image. Please note
-that when first pushing a signed image, you will be asked to create a
-password.</p>
+sudo chmod +x /usr/local/bin/notary
+</code></pre>
+<p>Enable the Docker Content Trust and then push the image. Please note that when first pushing a signed image, you will be asked to create a password.</p>
 <pre class="bash"><code>export DOCKER_CONTENT_TRUST_SERVER=https://&lt;harbor_ip&gt;:4443 DOCKER_CONTENT_TRUST=1
 docker login &lt;harbor_ip&gt;
 docker push &lt;harbor_ip&gt;/private/nginx:latest
-unset DOCKER_CONTENT_TRUST_SERVER DOCKER_CONTENT_TRUST</code></pre>
-<p>Ok, so now the Docker image is pushed in our <em>Registry server</em>
-and it is signed by the <em>Notary server</em>. We can verify:</p>
-<pre class="bash"><code>notary --tlscacert ca.crt -s https://&lt;harbor_ip&gt;:4443 -d ~/.docker/trust list &lt;harbor_ip&gt;/private/nginx</code></pre>
+unset DOCKER_CONTENT_TRUST_SERVER DOCKER_CONTENT_TRUST
+</code></pre>
+<p>Ok, so now the Docker image is pushed in our <em>Registry server</em> and it is signed by the <em>Notary server</em>. We can verify:</p>
+<pre class="bash"><code>notary --tlscacert ca.crt -s https://&lt;harbor_ip&gt;:4443 -d ~/.docker/trust list &lt;harbor_ip&gt;/private/nginx
+</code></pre>
 <p>Test that you can pull from docker hub and harbor:</p>
 <pre class="bash"><code>docker pull nginx
-docker pull &lt;harbor_ip&gt;/private/nginx:1.16.0</code></pre>
-<p>For using a completely private repository, leave the
-“DOCKER_CONTENT_TRUST_SERVER” and the “DOCKER_CONTENT_TRUST” environment
-variables set, on all the k8s cluster machines.</p>
-<h2 id="step-8">STEP 8</h2>
-<p>Clair is an open source project for the static analysis of
-vulnerabilities in application containers. To enable it go to the Harbor
-web-interface and click on “vulnerability” -&gt; “edit” and select the
-scan frequency. Save and also click “scan now” if it’s your first time
-doing this.</p>
+docker pull &lt;harbor_ip&gt;/private/nginx:1.16.0
+</code></pre>
+<p>For using a completely private repository, leave the “DOCKER_CONTENT_TRUST_SERVER” and the “DOCKER_CONTENT_TRUST” environment variables set, on all the k8s cluster machines.</p>
+<h2>STEP 8</h2>
+<p>Clair is an open source project for the static analysis of vulnerabilities in application containers. To enable it go to the Harbor web-interface and click on “vulnerability” -&gt; “edit” and select the scan frequency. Save and also click “scan now” if it’s your first time doing this.</p>
 <p>Enjoy!</p>
-
         </div>
       </article>
       <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>

@@ -26,43 +26,41 @@
           <div class="entry-meta">Posted on 2018-12-12 · Ansible</div>
         </header>
         <div class="entry-content">
-          <p>Today I found myself needing to extract the value of a json key that
-contained a dot (‘.’). As usual, json_query to the rescue, except that
-it didn’t work, returning an empty value. With a little bit of digging
-and trial and error testing, the solution presented itself. The key is
-to enclose the json key in quotes and then escape them.</p>
+          <p>Today I found myself needing to extract the value of a json key that contained a dot (‘.’). As usual, json_query to the rescue, except that it didn’t work, returning an empty value. With a little bit of digging and trial and error testing, the solution presented itself. The key is to enclose the json key in quotes and then escape them.</p>
 <p>Here is an example json file:</p>
 <pre class="json"><code>{
-    &quot;menu&quot;: {
-        &quot;id&quot;: &quot;file&quot;,
-        &quot;value&quot;: &quot;File&quot;,
-        &quot;popup&quot;: {
-            &quot;dot.key&quot;: [{
-                    &quot;value&quot;: &quot;New&quot;,
-                    &quot;onclick&quot;: &quot;CreateNewDoc()&quot;
-                },
-                {
-                    &quot;value&quot;: &quot;Open&quot;,
-                    &quot;onclick&quot;: &quot;OpenDoc()&quot;
-                },
-                {
-                    &quot;value&quot;: &quot;Close&quot;,
-                    &quot;onclick&quot;: &quot;CloseDoc()&quot;
-                }
-            ]
-        }
-    }
-}</code></pre>
+	&quot;menu&quot;: {
+		&quot;id&quot;: &quot;file&quot;,
+		&quot;value&quot;: &quot;File&quot;,
+		&quot;popup&quot;: {
+			&quot;dot.key&quot;: [{
+					&quot;value&quot;: &quot;New&quot;,
+					&quot;onclick&quot;: &quot;CreateNewDoc()&quot;
+				},
+				{
+					&quot;value&quot;: &quot;Open&quot;,
+					&quot;onclick&quot;: &quot;OpenDoc()&quot;
+				},
+				{
+					&quot;value&quot;: &quot;Close&quot;,
+					&quot;onclick&quot;: &quot;CloseDoc()&quot;
+				}
+			]
+		}
+	}
+}
+</code></pre>
 <p>And an example ansible playbook:</p>
 <pre class="yaml"><code>- name: json manipulation 
   gather_facts: no
   hosts: localhost
   vars:
-    json_var: &quot;{{ lookup(&#39;file&#39;, &#39;file.json&#39;) | from_json }}&quot;
+    json_var: &quot;{{ lookup(&#x27;file&#x27;, &#x27;file.json&#x27;) | from_json }}&quot;
   tasks:
   - name: get &quot;menu.item&quot; from json
     set_fact:
-      json_out: &quot;{{ json_var | json_query(&#39;menu.popup.\&quot;dot.key\&quot;[].value&#39;) }}&quot;</code></pre>
+      json_out: &quot;{{ json_var | json_query(&#x27;menu.popup.\&quot;dot.key\&quot;[].value&#x27;) }}&quot;
+</code></pre>
 <p>We can clearly see the result:</p>
 <pre><code>PLAY [json manipulation] ******************************************************************************************************************************************************************************************
 META: ran handlers
@@ -83,14 +81,9 @@ META: ran handlers
 META: ran handlers
 
 PLAY RECAP ********************************************************************************************************************************************************************************************************
-localhost                  : ok=1    changed=0    unreachable=0    failed=0   </code></pre>
-<p>PS: In this case we have 3x keys under “dot.key”. We obtain all of
-them in our result because we are selecting the whole dictionary (
-‘“dot.key”[]’ ) — notice the square brackets. We insert a number here
-and select the position of the key we want to get the value for. If for
-instance we would only need the 2nd key, we would use ‘“dot.key”[1]’ —
-“0” being the first value</p>
-
+localhost                  : ok=1    changed=0    unreachable=0    failed=0   
+</code></pre>
+<p>PS: In this case we have 3x keys under “dot.key”. We obtain all of them in our result because we are selecting the whole dictionary ( &#x27;&quot;dot.key&quot;[]&#x27; ) — notice the square brackets. We insert a number here and select the position of the key we want to get the value for. If for instance we would only need the 2nd key, we would use &#x27;&quot;dot.key&quot;[1]&#x27; — “0” being the first value</p>
         </div>
       </article>
       <p style="text-align:center;margin:20px 0;"><a href="/">← Back to home</a></p>
