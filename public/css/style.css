@@ -101,7 +101,8 @@ article.entry {
 .entry-content h2 { font-size: 1.5rem; margin: 1.4em 0 0.5em; color: #303030; }
 .entry-content h3 { font-size: 1.25rem; margin: 1.2em 0 0.4em; color: #303030; }
 .entry-content ul, .entry-content ol { margin: 0 0 1em 1.2em; padding: 0; }
-.entry-content li { margin-bottom: 0.3em; }
+.continue { margin-top: 1em; font-weight: 500; }
+.continue a { color: #9b1c51; }
 .entry-content blockquote {
   border-left: 3px solid #9b1c51;
   margin: 1em 0;

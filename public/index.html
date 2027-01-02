@@ -25,91 +25,184 @@
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/quick-fix-openstack-compute-nova-instance-could-not-be-found.html">[Quick fix] OpenStack Compute (nova) instance could not be found</a></h2>
-            <div class="entry-meta">Posted on 2020-05-13</div>
+            <div class="entry-meta">Posted on 2020-05-13 · OpenStack</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/quick-fix-openstack-compute-nova-instance-could-not-be-found.html">Read more →</a></p>
+            <p>Sometimes in the life of a cloud admin, we run across issues that seem quite daunting at first, but come out as trivial in the end. This was exactly the case when I had to migrate a few instances some while back.</p>
+<p>Nova (openstack compute) reported all the instances in ERROR state. On a closer look with:</p>
+<pre class="bash"><code>nova list --all-t --host $hypervisor
+</code></pre>
+<p>or with the openstack client:</p>
+<pre class="bash"><code>openstack server list --all-projects --host $hypervisor
+</code></pre>
+<p>they were indeed down.</p>
+<p>The logs showed a python traceroute ending with:</p>
+<p>&gt; InstanceNotFound: Instance instance-00000084 could not be found.</p>
+<p>The instance files were present on disk, the permissions looked fine, the directory structure was fine, SElinux looked good, qemu reported a healthy disk image when querying it; it’s as if nova was in the twilight zone.</p>
+            <p class="continue"><a href="/posts/quick-fix-openstack-compute-nova-instance-could-not-be-found.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/openbsd-installing-openbsd-on-top-of-software-raid.html">[OpenBSD] Installing OpenBSD on top of software RAID</a></h2>
-            <div class="entry-meta">Posted on 2019-05-09</div>
+            <div class="entry-meta">Posted on 2019-05-09 · OpenBSD</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/openbsd-installing-openbsd-on-top-of-software-raid.html">Read more →</a></p>
+            <p>In this tutorial, we will demonstrate how easy it is to install OpenBSD on a software RAID1. The same principles can be applied to create RAID0,5 or more.</p>
+<p>We have to drop to the shell since the installer does not have this functionality built in. Select “s” at the installer.</p>
+<pre><code>Welcome to the OpenBSD/amd64 6.5 installation program.
+(I)nstall, (U)pgrade or (S)hell? s
+</code></pre>
+<p>Check that we actually have more than 1x hdd:</p>
+<pre><code># sysctl hw.disknames
+hw.disknames=wd0:7922594e8158ee03,wd1:49129150e28daf19,cd0:,rd0:7c8ac10ea613493f
+</code></pre>
+<p>By default, OpenBSD only creates one hdd. Run the following to manually create the second hdd:</p>
+<pre><code># cd /dev/
+# sh MAKEDEV wd1
+</code></pre>
+<p>Now initialize the MBR on both disks:</p>
+<pre><code># fdisk -iy wd0
+Writing MBR at offset 0.
+# fdisk -iy wd1
+Writing MBR at offset 0.
+</code></pre>
+<p>Create a label on both disks called “raid”. Dump it and restore to the second disk. Make sure to select “<strong>raid</strong>” for the “<strong>FS type</strong>“. Run the following:</p>
+            <p class="continue"><a href="/posts/openbsd-installing-openbsd-on-top-of-software-raid.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/making-wordpress-work-behind-a-reverse-proxy.html">Making WordPress work behind a reverse proxy</a></h2>
-            <div class="entry-meta">Posted on 2019-01-04</div>
+            <div class="entry-meta">Posted on 2019-01-04 · WordPress</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/making-wordpress-work-behind-a-reverse-proxy.html">Read more →</a></p>
+            <p>My current web infrastructure includes an LB that does SSL termination via pound and several web servers behind it. Unfortunately WordPress gets confused when dealing with this scenario and will serve, among others, images and CSS over HTTP, and text over HTTPS.</p>
+<p>To get around this, all we have to do is edit <strong>wp-config.php</strong> and add the following code:</p>
+<pre class="php"><code>if ( (!empty( $_SERVER[&#x27;HTTP_X_FORWARDED_HOST&#x27;])) ||
+     (!empty( $_SERVER[&#x27;HTTP_X_FORWARDED_FOR&#x27;])) ) {
+
+    $_SERVER[&#x27;HTTP_HOST&#x27;] = $_SERVER[&#x27;HTTP_X_FORWARDED_HOST&#x27;];
+    $_SERVER[&#x27;HTTPS&#x27;] = &#x27;on&#x27;;
+}
+</code></pre>
+<p>Make sure to restart your web server!</p>
+            <p class="continue"><a href="/posts/making-wordpress-work-behind-a-reverse-proxy.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/how-to-share-an-openstack-image-between-tenants.html">[HOW-TO] Share an OpenStack image between tenants</a></h2>
-            <div class="entry-meta">Posted on 2020-06-03</div>
+            <div class="entry-meta">Posted on 2020-06-03 · OpenStack</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/how-to-share-an-openstack-image-between-tenants.html">Read more →</a></p>
+            <p>Today, I had to test an upgrade for software that comes in the form of an image. I wanted to do it in a test tenant, but the image was in the “prod” tenant. Of course, one could simply upload the image to another tenant, but there’s a better way – image sharing between tenants.</p>
+<p>The concept is nothing new except that with OpenStack, there are a couple of quirks. It’s not so much sharing the image with another tenant, but adding the tenant to the image as a member.</p>
+<p>So without further ado, let’s see how easy it is to accomplish this.</p>
+<p>0) Set some environment variables to make our lives easier. “image_ID” is the image we want to share, “project_name” is the project (or tenant) we want to share the image with and “tenant_ID” is, well, the ID of the tenant that we want to have the image in.</p>
+            <p class="continue"><a href="/posts/how-to-share-an-openstack-image-between-tenants.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/how-to-pass-the-cka-and-ckad-exams.html">How to pass the CKA and CKAD exam</a></h2>
-            <div class="entry-meta">Posted on 2019-05-10</div>
+            <div class="entry-meta">Posted on 2019-05-10 · Kubernetes</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/how-to-pass-the-cka-and-ckad-exams.html">Read more →</a></p>
+            <p>Last week, I passed the Certified Kubernetes Administrator (CKA) and Certified Kubernetes Application Developer (CKAD) exam. I had very little knowledge and experience with Kubernetes but after spending only 3 weeks preparing, I managed to successfully pass both exams.</p>
+<p>Below, I will detail the process I took in going from zero to hero.</p>
+<p><strong>1) Take an online course</strong></p>
+<p>It goes without saying that if you have close to zero knowledge on the subject at hand, some guidance to kick things off doesn’t hurt. I can wholeheartedly recommend the LinuxAcademy <a href="https://linuxacademy.com/cp/modules/view/id/327">CKA</a>, <a href="https://linuxacademy.com/cp/modules/view/id/305">CKAD</a> and <a href="https://linuxacademy.com/cp/modules/view/id/221">Kubernetes the Hard Way</a> courses. I found them to be very well structured and well worth the money. Take your time and make sure you know the material well. Redo the hands-on labs until you can recite them by heart. The $49,99 you pay per month is more than enough to help you pass both exams.</p>
+            <p class="continue"><a href="/posts/how-to-pass-the-cka-and-ckad-exams.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/how-to-deploy-a-k8s-cluster-on-vmware-esx.html">How to deploy a k8s cluster on VmWare ESX</a></h2>
-            <div class="entry-meta">Posted on 2020-01-24</div>
+            <div class="entry-meta">Posted on 2020-01-24 · Kubernetes, VMware</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/how-to-deploy-a-k8s-cluster-on-vmware-esx.html">Read more →</a></p>
+            <p>k8s, vmware, ansible, metalLB, prometheus, grafana, alertmanager, metrics-server, harbor, clair, notary</p>
+<p>If you’re short on resources in your home lab and simply can’t deploy an OpenStack private cloud to play around with, this tutorial will walk you through setting up a highly-available k8s cluster on VMware ESX vms. The principles used to deploy them very much resemble those used to deploy OpenStack instances so you’ll be able to quickly and effectively walk through the very first step in this tutorial.</p>
+<p>The k8s cluster we’ll be deploying will have 3x master and 3x worker nodes and will use <a href="https://metallb.universe.tf/">metalLB</a> for bare-metal load balancing, <a href="https://prometheus.io/">prometheus</a>, <a href="https://grafana.com/">grafana</a> and <a href="https://prometheus.io/docs/alerting/alertmanager/">alertmanager</a> for monitoring, metrics and reporting and <a href="https://goharbor.io/">harbor</a> with clair and notary for image repository, signing and scanning.</p>
+            <p class="continue"><a href="/posts/how-to-deploy-a-k8s-cluster-on-vmware-esx.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/fluentd-add-condition-based-field.html">[Fluentd] Add condition based output field</a></h2>
-            <div class="entry-meta">Posted on 2018-12-12</div>
+            <div class="entry-meta">Posted on 2018-12-12 · Fluentd</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/fluentd-add-condition-based-field.html">Read more →</a></p>
+            <p>fluentd is an amazing piece of software but can sometimes give one a hard time. Case in point, how can one add a field to an output only if a certain string exists in another record.</p>
+<p>Turns out with a little regex, it’s decently simple.</p>
+<p>The below code will add a field called “_newfield” with value “OURSTRING” when the “log” record contains the exact same string at the beginning of the line. The regex can be further adjusted as needed.</p>
+<pre class="xml"><code>&lt;filter **&gt;
+  @type parser
+  key_name log
+  reserve_data true
+  emit_invalid_record_to_error false
+  &lt;parse&gt;
+    @type regexp
+    expression /^(?&lt;_newfield&gt;^OURSTRING)/
+  &lt;/parse&gt;
+&lt;/filter&gt;
+</code></pre>
+<p>“emit_invalid_record_to_error false” will avoid sending error logs if the regex does not match while “reserve_data true” will preserve the initial message and just add a field to it before passing it out further.</p>
+            <p class="continue"><a href="/posts/fluentd-add-condition-based-field.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/esx-on-hp-g6-g7-server-psod-fix.html">ESX 6.5 and 6.7 on HPE G6/G7 server PSOD fix</a></h2>
-            <div class="entry-meta">Posted on 2018-10-26</div>
+            <div class="entry-meta">Posted on 2018-10-26 · VMware, ESX</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/esx-on-hp-g6-g7-server-psod-fix.html">Read more →</a></p>
+            <h2>Background</h2>
+<p>HP’s done it again. They’ve managed to break their custom ESX ISO on the G6 and G7 servers. I suspect it’s the same for G8.</p>
+<p>If like me you found yourself perplexed by the PSOD (pink screen of death) after upgrading from ESX 6.0 to 6.5, keep on reading for the fix (skip to the bottom for the download link to an already fixed ISO).</p>
+<h2>The issue</h2>
+<p>It seems the “hpe-smx-provider” driver version 6.5.0 from the ESX 6.5 ISO is causing the PSOD.</p>
+<h2>The fix and the drawbacks</h2>
+<p>(Simply) Replace the driver with it’s older counterpart (version 6.0.0) and reinstall (see below for the procedure or check the “download link” section at the very end for an already fixed ISO). Unfortunately if you decide to create a custom ISO with the previous version of “hpe-smx-provider”, you will no longer be able to upgrade to any future ESX version and will need to do a full installation every time (thank you HP!). That being said, here is the procedure to customize the ISO:</p>
+            <p class="continue"><a href="/posts/esx-on-hp-g6-g7-server-psod-fix.html">Continue reading →</a></p>
           </div>
         </article>
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/ansible-how-to-json_query-a-key-that-contains-a-dot.html">[Ansible] How to json_query a key that contains a dot</a></h2>
-            <div class="entry-meta">Posted on 2018-12-12</div>
+            <div class="entry-meta">Posted on 2018-12-12 · Ansible</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/ansible-how-to-json_query-a-key-that-contains-a-dot.html">Read more →</a></p>
+            <p>Today I found myself needing to extract the value of a json key that contained a dot (‘.’). As usual, json_query to the rescue, except that it didn’t work, returning an empty value. With a little bit of digging and trial and error testing, the solution presented itself. The key is to enclose the json key in quotes and then escape them.</p>
+<p>Here is an example json file:</p>
+<pre class="json"><code>{
+	&quot;menu&quot;: {
+		&quot;id&quot;: &quot;file&quot;,
+		&quot;value&quot;: &quot;File&quot;,
+		&quot;popup&quot;: {
+			&quot;dot.key&quot;: [{
+					&quot;value&quot;: &quot;New&quot;,
+					&quot;onclick&quot;: &quot;CreateNewDoc()&quot;
+				},
+				{
+					&quot;value&quot;: &quot;Open&quot;,
+					&quot;onclick&quot;: &quot;OpenDoc()&quot;
+				},
+				{
+					&quot;value&quot;: &quot;Close&quot;,
+					&quot;onclick&quot;: &quot;CloseDoc()&quot;
+				}
+			]
+		}
+	}
+}
+</code></pre>
+<p>And an example ansible playbook:</p>
+            <p class="continue"><a href="/posts/ansible-how-to-json_query-a-key-that-contains-a-dot.html">Continue reading →</a></p>
           </div>
         </article>
       </main>
-      <aside class="recent-posts">
-        <h3>Recent Posts</h3>
-        <ul>
-          <li><a href="/posts/quick-fix-openstack-compute-nova-instance-could-not-be-found.html">[Quick fix] OpenStack Compute (nova) instance could not be found</a></li><li><a href="/posts/openbsd-installing-openbsd-on-top-of-software-raid.html">[OpenBSD] Installing OpenBSD on top of software RAID</a></li><li><a href="/posts/making-wordpress-work-behind-a-reverse-proxy.html">Making WordPress work behind a reverse proxy</a></li><li><a href="/posts/how-to-share-an-openstack-image-between-tenants.html">[HOW-TO] Share an OpenStack image between tenants</a></li><li><a href="/posts/how-to-pass-the-cka-and-ckad-exams.html">How to pass the CKA and CKAD exam</a></li>
-        </ul>
-      </aside>
     </div>
   </div>
   <footer>

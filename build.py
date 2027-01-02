@@ -194,19 +194,43 @@ def build():
 </body>
 </html>"""
         (PUBLIC / "posts" / f"{slug}.html").write_text(post_html)
-        posts.append({"slug": slug, "title": title, "date": date, "cats": cats})
+        posts.append({"slug": slug, "title": title, "date": date, "cats": cats, "html": html_body})
 
-    # index
+    # index – excerpt feed
+    def make_excerpt(html, max_chars=700):
+        # Strip tags for length check, but keep simple structure
+        text = re.sub(r'<[^>]+>', '', html)
+        text = re.sub(r'\s+', ' ', text).strip()
+        if len(text) <= max_chars:
+            return html
+        # Take roughly first max_chars of plain text, then cut at last period/space
+        cut = text[:max_chars]
+        last_space = cut.rfind(' ')
+        if last_space > 200:
+            cut = cut[:last_space]
+        # Rebuild a simple excerpt from the first few block elements
+        blocks = re.findall(r'<(p|h2|h3|pre|ul|ol)[^>]*>.*?</\1>', html, flags=re.S)
+        excerpt = []
+        length = 0
+        for block in re.finditer(r'<(p|h2|h3|pre|ul|ol)[^>]*>.*?</\1>', html, flags=re.S):
+            excerpt.append(block.group(0))
+            length += len(re.sub(r'<[^>]+>', '', block.group(0)))
+            if length >= max_chars:
+                break
+        return '\n'.join(excerpt) if excerpt else f'<p>{cut}…</p>'
+
     post_list = ""
     for p in posts:
+        excerpt = make_excerpt(p["html"])
         post_list += f"""
         <article class="entry">
           <header class="entry-header">
             <h2 class="entry-title"><a href="/posts/{p['slug']}.html">{p['title']}</a></h2>
-            <div class="entry-meta">Posted on {p['date']}</div>
+            <div class="entry-meta">Posted on {p['date']} · {', '.join(p['cats']) if isinstance(p['cats'], list) else p['cats']}</div>
           </header>
           <div class="entry-content">
-            <p><a href="/posts/{p['slug']}.html">Read more →</a></p>
+            {excerpt}
+            <p class="continue"><a href="/posts/{p['slug']}.html">Continue reading →</a></p>
           </div>
         </article>"""
 
@@ -235,12 +259,6 @@ def build():
       <main>
         {post_list}
       </main>
-      <aside class="recent-posts">
-        <h3>Recent Posts</h3>
-        <ul>
-          {''.join(f'<li><a href="/posts/{p["slug"]}.html">{p["title"]}</a></li>' for p in posts[:5])}
-        </ul>
-      </aside>
     </div>
   </div>
   <footer>
