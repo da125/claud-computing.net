@@ -35,9 +35,10 @@ a:hover { text-decoration: underline; }
 .site-header {
   background: #1a252f url('/images/header.jpg') center center / cover no-repeat;
   color: #fff;
-  padding: 40px 0 36px;
+  padding: 64px 0 56px;
   text-align: center;
   position: relative;
+  min-height: 180px;
 }
 .site-header::before {
   content: '';
