@@ -39,13 +39,14 @@ a:hover { text-decoration: underline; }
   justify-content: center;
   width: 28px;
   height: 28px;
-  background: #9b1c51;
+  background: #0a66c2;
   color: #fff;
   border-radius: 3px;
   font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
 }
-.top-bar .linkedin-icon:hover { background: #7a1650; text-decoration: none; }
+.top-bar .linkedin-icon:hover { background: #004182; text-decoration: none; }
 
 /* Header with original image */
 .site-header {
