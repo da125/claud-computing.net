@@ -29,55 +29,55 @@ cd C:\HP
 Add-EsxSoftwareDepot -DepotUrl HPE_ESX6.5.zip
 ```
 
-# check that the profile was loaded and the vendor is HPE
+### check that the profile was loaded and the vendor is HPE
 
 ```powershell
 Get-EsxImageProfile
 ```
 
-# clone the profile (feel free to specify whatever you like for the “vendor” when prompted)
+### clone the profile (feel free to specify whatever you like for the “vendor” when prompted)
 
 ```powershell
 New-EsxImageProfile -CloneProfile HPE-ESXi-6.5.0* -Name "HPE-ESX-6.5-CUST"
 ```
 
-# double check the profile was indeed cloned
+### double check the profile was indeed cloned
 
 ```powershell
 Get-EsxImageProfile
 ```
 
-# Remove the “hpe-smx-provider” driver from the clone
+### Remove the “hpe-smx-provider” driver from the clone
 
 ```powershell
 Remove-EsxSoftwarePackage HPE-ESX-6.5-CUST hpe-smx-provider
 ```
 
-# Add the 6.0 bundle
+### Add the 6.0 bundle
 
 ```powershell
 Add-EsxSoftwareDepot -DepotUrl HPE_ESX6.0.zip
 ```
 
-# check the profile
+### check the profile
 
 ```powershell
 Get-EsxImageProfile
 ```
 
-# check driver versions from both bundles
+### check driver versions from both bundles
 
 ```powershell
 Get-EsxSoftwarePackage | findstr smx
 ```
 
-# Add hpe-smx-provider version 6.00 to the custom profile
+### Add hpe-smx-provider version 6.00 to the custom profile
 
 ```powershell
 add-esxsoftwarepackage -imageprofile HPE-ESX-6.5-CUST -softwarepackage "hpe-smx-provider 600.03.11.00.9-2768847"
 ```
 
-# Export the profile to an ISO
+### Export the profile to an ISO
 
 ```powershell
 Export-EsxImageProfile -ImageProfile HPE-ESX-6.5-CUST -ExportToIso -filepath "HPE-ESX-6.5-CUST.iso"
